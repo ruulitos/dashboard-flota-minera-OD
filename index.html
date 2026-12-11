@@ -6,6 +6,8 @@
 <title>Monitoreo de Flota Minera · Grupo 8</title>
 <meta name="description" content="Prototipo académico con datos sintéticos: monitoreo de 38 equipos mineros, alertas, backtest y OKR.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%233C8D40'/></svg>">
+<!-- Aplica el modo de color guardado antes de pintar, para que no parpadee -->
+<script>try { document.documentElement.dataset.tema = localStorage.getItem("tema") === "oscuro" ? "oscuro" : "claro"; } catch (e) {}</script>
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
@@ -13,6 +15,14 @@
   <aside id="lateral" aria-label="Filtros">
     <div class="marca">Monitoreo de Flota Minera</div>
     <div class="chico suave">Grupo 8 · Organización Digital</div>
+
+    <div class="grupo">
+      <span class="titulo">Modo de color</span>
+      <div class="tema" role="group" aria-label="Modo de color">
+        <button id="b-claro" data-tema="claro" aria-pressed="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg> Claro</button><button id="b-oscuro" data-tema="oscuro" aria-pressed="false"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg> Oscuro</button>
+      </div>
+      <a id="b-guia" class="boton-guia" href="guia/index.html" target="_blank" rel="noopener">📘 Guía de uso</a>
+    </div>
 
     <div class="grupo"><label class="titulo" for="f-tipo">Tipo de equipo</label><select id="f-tipo"></select></div>
 

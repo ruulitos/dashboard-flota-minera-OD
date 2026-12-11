@@ -32,6 +32,8 @@ PAGINAS.acerca = {
         ${caja("Validación de la base", lista(FLOTA.controles.map(c => `${c.ok ? "✔" : "✘"} ${c.control}`)))}
         ${caja("Fuera del alcance de esta fase", lista(["HU13: datos de sensores (IoT) en vivo", "HU14: notificaciones automáticas", "HU15: integración con el sistema de mantenimiento (CMMS)", "HU16: versión móvil"]))}
       </div>
+      ${caja("Guía de uso", `<p>Explica cómo se hizo el tablero, cómo se usa cada página con capturas numeradas, el guion de la demostración y las preguntas difíciles.</p>
+        <p><a class="boton-guia" style="display:inline-block" href="guia/index.html" target="_blank" rel="noopener">📘 Abrir la guía</a> <a class="boton-guia" style="display:inline-block" href="guia/Guia_dashboard_flota.pdf" download>Descargar la guía en PDF</a></p>`)}
       ${caja("Créditos", "<p>Grupo 8: Sebastián Bugueño Rodríguez, Natalia Fredes Rivera, Mariaignacia Malebrán Cortés, Carlos Peña Jara y Diego Rojas Carvajal.</p><p class='suave'>Organización Digital, Universidad Católica del Norte, sede Coquimbo. Docente: Miguel Rojas Castillo.<br>Cálculos en Python (Pandas y Scikit-learn), gráficos con Plotly, tablero en HTML.</p>")}`;
   },
 };

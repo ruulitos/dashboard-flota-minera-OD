@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía del dashboard · Monitoreo de Flota Minera</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%232E86AB'/></svg>">
+<style>
+  :root { --fondo: #FFF8EE; --tarjeta: #FFFDF9; --borde: #EAD8BB; --texto: #4A2C1A; --suave: #7A5C47;
+    --azul: #1F6583; --naranjo: #E8590C; --normal: #327A36; --amarillo: #F2B134; --rojo: #C0392B; --falla: #3A3A3A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 16px/1.55 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 0 24px 60px; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; }
+  h2 { font-size: 26px; margin: 0 0 6px; padding-top: 8px; }
+  h3 { font-size: 19px; margin: 26px 0 8px; }
+  p { margin: 0 0 10px; }
+  a { color: var(--azul); }
+  .suave { color: var(--suave); }
+  .chico { font-size: 14px; }
+  section.capitulo { padding: 34px 0 10px; border-top: 1px solid var(--borde); }
+  .num-cap { display: inline-block; background: var(--texto); color: #fff; border-radius: 6px; padding: 0 9px; margin-right: 8px; font-size: 20px; vertical-align: 3px; }
+
+  /* Portada y barra superior */
+  .barra { position: sticky; top: 0; z-index: 3; background: var(--texto); color: #fff; }
+  .barra div { max-width: 1080px; margin: 0 auto; padding: 8px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .barra b { margin-right: auto; }
+  .boton { display: inline-block; text-decoration: none; font-weight: 600; font-size: 14px; border-radius: 6px; padding: 6px 12px; border: 1px solid #fff; color: #fff; background: transparent; cursor: pointer; font-family: inherit; }
+  .boton.lleno { background: #fff; color: var(--texto); }
+  .portada { padding: 40px 0 24px; }
+  .portada .bajada { font-size: 19px; max-width: 760px; }
+  .cifras { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 22px 0; }
+  .cifras div { background: var(--tarjeta); border: 1px solid var(--borde); border-top: 5px solid #2E86AB; border-radius: 8px; padding: 10px 12px; }
+  .cifras b { display: block; font-size: 26px; line-height: 1.2; }
+  .cifras span { font-size: 13px; color: var(--suave); }
+  .indice { columns: 2; gap: 30px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 8px; padding: 14px 18px 14px 40px; margin: 0; }
+  .indice li { margin: 3px 0; }
+
+  /* Capturas y sus números */
+  figure { margin: 14px 0 6px; }
+  figure img { display: block; width: 100%; border: 1px solid var(--borde); border-radius: 8px; box-shadow: 0 2px 10px rgba(74,44,26,.12); }
+  figcaption { font-size: 13.5px; color: var(--suave); margin-top: 6px; }
+  ol.marcas { list-style: none; padding: 0; margin: 12px 0 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; }
+  ol.marcas.una { grid-template-columns: 1fr; }
+  ol.marcas li { position: relative; padding-left: 38px; min-height: 28px; }
+  ol.marcas li::before { content: attr(data-n); position: absolute; left: 0; top: 0; width: 27px; height: 27px; border-radius: 50%;
+    background: var(--naranjo); color: #fff; font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+  .lado { display: grid; grid-template-columns: 250px 1fr; gap: 26px; align-items: start; }
+  .lado img { width: 250px; }
+
+  /* Cajas de apoyo */
+  .decir { background: #E8F2F6; border-left: 5px solid #2E86AB; border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .decir::before { content: "Cómo explicarlo al profe"; display: block; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--azul); margin-bottom: 2px; }
+  .ojo { background: #FDF3DC; border-left: 5px solid var(--amarillo); border-radius: 6px; padding: 10px 14px; margin: 12px 0; }
+  .ojo::before { content: "Ojo"; display: block; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #8A5A00; margin-bottom: 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; font-size: 15px; background: var(--tarjeta); }
+  th { text-align: left; font-size: 13.5px; color: var(--suave); border-bottom: 2px solid var(--borde); padding: 7px 10px; }
+  td { border-bottom: 1px solid #F1E4CD; padding: 7px 10px; vertical-align: top; }
+  code { background: #F4E7D2; border-radius: 4px; padding: 1px 5px; font-size: 14px; }
+  .pild { display: inline-block; border-radius: 99px; padding: 0 9px; font-size: 13px; font-weight: 600; color: #fff; }
+  .pild.n { background: var(--normal); } .pild.a { background: var(--amarillo); color: #3A2110; } .pild.r { background: var(--rojo); } .pild.f { background: var(--falla); }
+
+  /* Diagrama de cómo se hizo */
+  .flujo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin: 18px 0; align-items: stretch; }
+  .paso { position: relative; background: var(--tarjeta); border: 1px solid var(--borde); border-top: 5px solid #2E86AB; border-radius: 8px; padding: 12px; margin-right: 22px; font-size: 14px; }
+  .paso:last-child { margin-right: 0; }
+  .paso:not(:last-child)::after { content: "➜"; position: absolute; right: -21px; top: 42%; font-size: 18px; color: var(--suave); }
+  .paso b { display: block; font-size: 15.5px; margin-bottom: 4px; }
+  .paso .donde { display: block; margin-top: 6px; font-size: 12.5px; color: var(--suave); }
+
+  /* Guion */
+  .guion { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; padding: 14px 0; border-bottom: 1px dashed var(--borde); }
+  .guion img { width: 100%; border: 1px solid var(--borde); border-radius: 6px; }
+  .guion .tiempo { font-weight: 700; color: var(--naranjo); }
+  .guion blockquote { margin: 6px 0 0; padding: 8px 12px; background: var(--tarjeta); border-left: 4px solid var(--texto); border-radius: 4px; }
+  .pregunta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .pregunta h3 { margin-top: 0; }
+  .muestra { font-size: 14px; color: var(--azul); font-weight: 600; }
+
+  @media screen and (max-width: 800px) {
+    .cifras { grid-template-columns: 1fr 1fr; } .flujo { grid-template-columns: 1fr; } .paso { margin: 0 0 22px; }
+    .paso:not(:last-child)::after { content: "⬇"; right: 45%; top: auto; bottom: -22px; }
+    ol.marcas, .lado, .guion { grid-template-columns: 1fr; } .indice { columns: 1; }
+  }
+  @media print {
+    body { background: #fff; font-size: 11.5pt; }
+    .barra, .no-imprimir { display: none !important; }
+    main { padding: 0; max-width: none; }
+    section.capitulo { break-before: page; border: 0; padding-top: 0; }
+    figure, .guion, .pregunta, .paso, table, .decir, .ojo { break-inside: avoid; }
+    figure img { box-shadow: none; }
+    .guion { grid-template-columns: 240px 1fr; padding: 9px 0; }
+    .lado { grid-template-columns: 210px 1fr; } .lado img { width: 210px; }
+    #demo .guion:nth-of-type(5) { break-before: auto; }
+    h2, h3 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="barra no-imprimir"><div>
+  <b>Guía del dashboard</b>
+  <a class="boton" href="../index.html#resumen?f=2025-02-07">Abrir el dashboard</a>
+  <a class="boton lleno" href="Guia_dashboard_flota.pdf" download>Descargar PDF</a>
+</div></div>
+
+<main>
+<!-- ============================================================ PORTADA -->
+<header class="portada">
+  <p class="suave">Grupo 8 · Organización Digital · Universidad Católica del Norte, sede Coquimbo · Docente: Miguel Rojas Castillo</p>
+  <h1>Guía del dashboard de Monitoreo de Flota Minera</h1>
+  <p class="bajada">Para que cualquier integrante del grupo pueda explicar <b>cómo se hizo</b>, <b>cómo se usa</b> y <b>qué decir</b> en la defensa. Cada captura es del dashboard real; los <b style="color:var(--naranjo)">números naranjos</b> de la imagen corresponden a la lista que va debajo.</p>
+  <div class="cifras">
+    <div><b>38</b><span>equipos de 5 tipos</span></div>
+    <div><b>1.096</b><span>días: 2023 a 2025</span></div>
+    <div><b>1.425</b><span>fallas registradas</span></div>
+    <div><b>62,2 %</b><span>de las alertas terminó en falla en 3 días</span></div>
+    <div><b>53,5 %</b><span>de las fallas fue avisada antes</span></div>
+  </div>
+  <ol class="indice">
+    <li><a href="#que-es">Qué es, en un minuto</a></li>
+    <li><a href="#como-se-hizo">Cómo se hizo</a></li>
+    <li><a href="#primeros-pasos">Primeros pasos: la barra lateral</a></li>
+    <li><a href="#paginas">Página por página</a></li>
+    <li><a href="#demo">La demostración de 3 minutos</a></li>
+    <li><a href="#preguntas">Preguntas difíciles</a></li>
+    <li><a href="#modos">Modo oscuro, Excel y PDF</a></li>
+    <li><a href="#glosario">Glosario de indicadores</a></li>
+    <li><a href="#mantener">Cómo actualizarlo y publicarlo</a></li>
+    <li><a href="#reparto">Cómo repartirse la presentación</a></li>
+  </ol>
+</header>
+
+<!-- ============================================================ 1 -->
+<section class="capitulo" id="que-es">
+  <h2><span class="num-cap">1</span>Qué es, en un minuto</h2>
+  <p><b>El problema.</b> Hoy el equipo de mantenimiento se entera de una falla cuando el operador llama por radio: en promedio pasan <b>3,0 horas</b> (3,7 de noche). Pero en la base, <b>la mitad de las fallas mostró antes una señal</b> en los sensores de temperatura, vibración o presión de aceite. La máquina avisa; la señal no llega a tiempo a quien decide.</p>
+  <p><b>La solución.</b> Un tablero que cada día pone a los 38 equipos en un semáforo, ordena cuáles atender primero, sugiere una acción y <b>comprueba con la historia</b> si esas alertas sirven. Es un Balanced Scorecard digitalizado: los OKR del proyecto se miden dentro del mismo tablero.</p>
+  <table>
+    <tr><th>Quién lo usa</th><th>Pregunta que responde</th><th>Dónde mirar</th></tr>
+    <tr><td><b>Supervisor de turno</b></td><td>¿Cómo parte mi turno y qué equipo necesita atención ahora?</td><td>Resumen y Alertas</td></tr>
+    <tr><td><b>Planificador</b></td><td>¿Qué equipo entra a la próxima ventana de taller?</td><td>Alertas y Detalle</td></tr>
+    <tr><td><b>Jefe de mantenimiento</b></td><td>¿La flota mejora o empeora y cuánto cuestan las fallas?</td><td>Costos, Backtest y OKR</td></tr>
+  </table>
+  <div class="ojo">Los datos son <b>sintéticos</b> (generados, no de una faena real) y <b>diarios</b>. El “tiempo real” se simula moviendo una <b>fecha de corte</b>: el tablero muestra lo que se sabía ese día y nada del futuro. Hay que decirlo siempre que se muestre una cifra de ahorro.</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="capitulo" id="como-se-hizo">
+  <h2><span class="num-cap">2</span>Cómo se hizo</h2>
+  <p>El trabajo se divide en dos partes. <b>Python</b> hace todos los cálculos una sola vez y guarda el resultado. <b>El navegador</b> solo filtra por fecha y tipo de equipo, suma y dibuja. Por eso abre en menos de un segundo y no necesita servidor.</p>
+  <div class="flujo">
+    <div class="paso"><b>1. La base</b>Excel y CSV con un registro por equipo y por día (41.648 filas) y la hoja de 1.425 fallas.<span class="donde">data/</span></div>
+    <div class="paso"><b>2. Validar y limpiar</b>6 controles de integridad. Los 557 días con el motor detenido se sacan de los sensores porque no miden al equipo.<span class="donde">src/data.py</span></div>
+    <div class="paso"><b>3. Aplicar reglas</b>Semáforo, días seguidos en alerta, acción sugerida, backtest de 3 años y modelo de probabilidad.<span class="donde">src/rules.py, backtest.py, model.py, kpis.py</span></div>
+    <div class="paso"><b>4. Guardar</b><code>generar_datos.py</code> escribe el resultado como archivos que el navegador lee directo.<span class="donde">datos/flota.js, datos/analisis.js</span></div>
+    <div class="paso"><b>5. Mostrar</b>HTML y JavaScript con gráficos Plotly. Se publica gratis en GitHub Pages.<span class="donde">index.html, js/, css/</span></div>
+  </div>
+
+  <h3>Por qué HTML y no Streamlit</h3>
+  <p>Streamlit Community Cloud permite una sola app pública en el plan gratuito. Un sitio HTML estático se publica gratis en GitHub Pages, funciona sin internet con doble clic en <code>index.html</code> y la estructura pedida se mantiene: cada página es un archivo en <code>js/paginas/</code>, los gráficos están en <code>js/graficos.js</code> y la lógica de negocio en <code>src/</code>.</p>
+
+  <h3>Las reglas, explicadas con un ejemplo</h3>
+  <table>
+    <tr><th>Sensor</th><th>Amarillo (vigilar)</th><th>Rojo (atender)</th></tr>
+    <tr><td>Vibración (mm/s)</td><td>≥ 4,4</td><td>≥ 5,6</td></tr>
+    <tr><td>Presión de aceite (bar)</td><td>&lt; 4,0</td><td>&lt; 3,5</td></tr>
+    <tr><td>Temperatura máxima de motor (°C)</td><td>Depende del tipo: CAEX ≥ 97,5 · Pala ≥ 96,5 · Bulldozer ≥ 95,5 · Perforadora ≥ 93,5 · Apoyo ≥ 91,5</td><td>CAEX ≥ 104 · Pala ≥ 103 · Bulldozer ≥ 102,5 · Perforadora ≥ 100 · Apoyo ≥ 99,8</td></tr>
+  </table>
+  <p class="chico suave">Los umbrales se infirieron de la base, no vienen del fabricante. Están todos en un solo archivo, <code>src/config.py</code>.</p>
+  <ul>
+    <li><b>Estado del equipo, en orden de prioridad:</b> <span class="pild f">En falla</span> &gt; <span class="pild r">Rojo</span> &gt; <span class="pild a">Amarillo</span> &gt; <span class="pild n">Normal</span>. “En falla” es un día con más de 12 horas detenido por una falla no programada.</li>
+    <li><b>Días seguidos en alerta:</b> cuenta cuántos días consecutivos el equipo lleva en amarillo o rojo. Un día normal lo devuelve a 0. <i>Ejemplo: PL-01 pasó el umbral de vibración el 03-02 y el 07-02 lleva 5 días seguidos.</i></li>
+    <li><b>Acción sugerida:</b> depende del sensor (vibración → rodamientos y tren de rodaje; presión → lubricación; temperatura → refrigeración). Lleva <b>PRIORITARIO</b> si el equipo está en rojo o suma 2 o más días seguidos. Es una sugerencia: la valida mantenimiento.</li>
+    <li><b>Porcentajes:</b> siempre son cociente de sumas (por ejemplo, disponibilidad = horas disponibles ÷ horas nominales), nunca un promedio de porcentajes.</li>
+  </ul>
+
+  <h3>Cómo sabemos que las alertas sirven: el backtest</h3>
+  <p>Se recorren los 3 años día por día como si fuera el presente, y para cada alerta se revisa qué pasó después:</p>
+  <ul>
+    <li><b>Precisión (KR3.2):</b> de los días en que un equipo estaba en alerta, ¿en cuántos inició una falla en los 3 días siguientes? Resultado: <b>62,2 %</b> (meta ≥ 60 %). En un día cualquiera sería 10,1 %, y en un día sin alerta, 6,8 %.</li>
+    <li><b>Cobertura (KR3.1):</b> de las fallas, ¿cuántas tuvieron alerta en alguno de los 3 días anteriores? Resultado: <b>53,5 %</b> (meta ≥ 45 %).</li>
+  </ul>
+  <h3>El modelo de probabilidad</h3>
+  <p>Un modelo de Scikit-learn (HistGradientBoosting) estima la probabilidad de que cada equipo falle en los próximos 3 días. Usa solo lo que se sabía hasta ese día: lecturas de los sensores y su tendencia de 7 días, días seguidos en alerta, días desde la última falla y mantención, edad y tipo del equipo, y temperatura ambiente. Las variables que más pesan son los días seguidos en alerta y los días desde la última falla. Se entrenó con 2023–2024 y se evaluó con 2025, un año que no vio. Es un complemento: la regla del semáforo sigue siendo la base porque se explica sola.</p>
+  <h3>Cómo se comprobó que todo cuadra</h3>
+  <p><b>30 pruebas automáticas</b> (<code>tests/test_aceptacion.py</code>) comparan los cálculos con las cifras del informe (fallas y costo por año, disponibilidad, precisión, cobertura, alertas del 07-02-2025, hechos del guion). Las 30 pasan. Además, se comparó lo que calcula el navegador con lo que calcula Python en 32 combinaciones de fecha y tipo: sin diferencias.</p>
+  <div class="decir">“Python hace los cálculos y los valida con 30 pruebas; el dashboard solo los muestra. Las reglas son simples a propósito: cualquier supervisor puede entender por qué un equipo está en amarillo. Y no le creemos a la regla porque sí: la probamos contra tres años de historia.”</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="capitulo" id="primeros-pasos">
+  <h2><span class="num-cap">3</span>Primeros pasos: la barra lateral</h2>
+  <p><b>Para abrirlo:</b> entra a <a href="https://ruulitos.github.io/dashboard-flota-minera-OD/">ruulitos.github.io/dashboard-flota-minera-OD</a> o, sin internet, haz doble clic en <code>index.html</code> dentro de la carpeta del proyecto. Siempre parte el <b>07-02-2025</b>, la fecha de la demostración.</p>
+  <p>La barra de la izquierda manda sobre todas las páginas: lo que elijas ahí se mantiene al cambiar de página.</p>
+  <div class="lado">
+    <figure><img src="img/lateral.jpg" alt="Barra lateral del dashboard con 8 partes numeradas"></figure>
+    <ol class="marcas una">
+      <li data-n="1"><b>Modo de color.</b> Claro (el de siempre) u oscuro. El navegador recuerda tu elección.</li>
+      <li data-n="2"><b>Guía de uso.</b> Abre esta guía en otra pestaña.</li>
+      <li data-n="3"><b>Tipo de equipo.</b> Filtra todo el tablero: CAEX, Pala, Perforadora, Bulldozer o Equipo de apoyo. El número es la cantidad de equipos.</li>
+      <li data-n="4"><b>Fecha de corte.</b> El “hoy” del tablero. Se escribe en el calendario o se arrastra con la barra. Nada de lo que muestra usa datos posteriores a esta fecha.</li>
+      <li data-n="5"><b>Día anterior / Día siguiente.</b> Mueven la fecha de a un día. Es el botón clave de la demostración.</li>
+      <li data-n="6"><b>Reproducir.</b> Avanza solo, un día por segundo, la cantidad de días indicada. Sirve para mostrar cómo una alerta se convierte en falla. Se detiene con el mismo botón.</li>
+      <li data-n="7"><b>Equipos en listas y fichas.</b> “Solo con alerta” esconde los equipos normales en las fichas y listas.</li>
+      <li data-n="8"><b>Leyenda.</b> Los cuatro estados y el círculo blanco, que marca un equipo que <b>inició una falla ese mismo día</b>.</li>
+    </ol>
+  </div>
+  <div class="ojo">Cada vista tiene su propio enlace. Si copias la dirección del navegador, quien la abra verá la misma página, fecha y equipo. Ejemplo: <code>…/#detalle?f=2025-02-08&amp;eq=PL-01</code>.</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="capitulo" id="paginas">
+  <h2><span class="num-cap">4</span>Página por página</h2>
+  <p>El menú de arriba tiene 10 páginas. Las tres primeras son la rutina diaria del supervisor; las demás responden “¿funciona?” y “¿cuánto vale?”.</p>
+
+  <h3 id="p-resumen">Resumen · ¿Cómo parte el turno? (HU01, HU02)</h3>
+  <figure><img src="img/resumen.jpg" alt="Página Resumen con 4 partes numeradas"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Menú</b> con las 10 páginas. La subrayada es la actual.</li>
+    <li data-n="2"><b>Cinco indicadores del día:</b> disponibilidad mecánica (meta ≥ 94 %), horas efectivas, temperatura máxima, combustible promedio y alertas activas. El color del borde dice si está bien o mal.</li>
+    <li data-n="3"><b>Equipos que requieren atención,</b> ya ordenados por prioridad. Un clic en una fila abre su detalle.</li>
+    <li data-n="4"><b>Estado de los equipos:</b> cuántos hay en cada color y una ficha por equipo, agrupada por tipo. Cada ficha también abre el detalle.</li>
+  </ol>
+  <div class="decir">“Al iniciar el turno, el supervisor ve en cinco segundos que hay 29 equipos normales, 6 en amarillo, 2 en rojo y 1 detenido, y la lista de cuáles mirar. Antes esto era una planilla de 38 filas por 45 columnas.”</div>
+
+  <h3 id="p-alertas">Alertas · ¿Qué atiendo primero? (HU03, HU04, HU05)</h3>
+  <figure><img src="img/alertas.jpg" alt="Página Alertas con 6 partes numeradas"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Filtros rápidos:</b> todas, solo rojas, amarillas o en falla, con su cantidad.</li>
+    <li data-n="2"><b>Una fila por equipo:</b> estado, sensor fuera de rango con su valor y el umbral entre paréntesis. Ejemplo: PL-01 con 5,54 mm/s, umbral 4,4.</li>
+    <li data-n="3"><b>Días seguidos en alerta:</b> el criterio para ordenar dentro de cada color. Mientras más días, más probable la falla.</li>
+    <li data-n="4"><b>Acción sugerida,</b> con PRIORITARIO cuando corresponde. La valida mantenimiento.</li>
+    <li data-n="5"><b>¿Cuánto confiar?</b> El acierto histórico de una alerta: 62,2 %, y 66,9 % si se repite 2 días.</li>
+    <li data-n="6"><b>Lo que no ve el tablero:</b> la mitad de las fallas no avisó. Decirlo antes de que lo pregunten genera confianza.</li>
+  </ol>
+  <p class="chico suave">Más abajo, en la misma página, está la tabla de umbrales por tipo de equipo.</p>
+  <div class="decir">“Los rojos de hoy, PF-01 y PF-03, empezaron a fallar el mismo día: ahí ya llegamos tarde. El valor está en los amarillos que llevan varios días, como PL-01. Por eso ordenamos por días seguidos.”</div>
+
+  <h3 id="p-detalle">Detalle · ¿Qué le pasa a este equipo? (HU06, HU07)</h3>
+  <figure><img src="img/detalle_0702.jpg" alt="Página Detalle de PL-01 el 07-02-2025 con 6 partes numeradas"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Equipo:</b> se cambia aquí o con un clic en cualquier tabla.</li>
+    <li data-n="2"><b>Ventana:</b> ver los últimos 30, 60 o 90 días.</li>
+    <li data-n="3"><b>Encabezado:</b> modelo, estado de hoy con el sensor que lo causa, año de ingreso y edad.</li>
+    <li data-n="4"><b>Acción sugerida</b> para este equipo.</li>
+    <li data-n="5"><b>Indicadores del equipo:</b> disponibilidad de 7 días, sensor crítico de hoy, fallas del año con MTBF y MTTR, y combustible.</li>
+    <li data-n="6"><b>Gráficos de los sensores</b> con líneas de umbral (amarillo y rojo). La ✕ y la línea vertical marcan días en que empezó una falla. Los cortes de la línea son días con el motor detenido.</li>
+  </ol>
+  <p>Al presionar <b>Día siguiente</b>, el 08-02-2025 aparece el aviso de que <b>empezó una falla</b>:</p>
+  <figure><img src="img/detalle_0802.jpg" alt="Detalle de PL-01 el 08-02-2025: hoy empezó una falla"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Día siguiente:</b> pasa del 07-02 al 08-02.</li>
+    <li data-n="2"><b>El estado sube a ROJO</b> (vibración 5,88 mm/s).</li>
+    <li data-n="3"><b>Hoy empezó una falla:</b> frenos y suspensión, 8 horas detenida, USD 70.683. La alerta avisó 5 días antes.</li>
+    <li data-n="4"><b>La ✕ del 08-02</b> aparece al final del gráfico, después de 5 días de vibración subiendo.</li>
+  </ol>
+  <div class="ojo">El 08-02 PL-01 sale en <b>ROJO</b> y no “En falla”, porque estuvo detenida 8 horas y “En falla” se reserva para más de 12. Hay que decir “<b>empieza una falla</b>”, no “pasa a estado En falla”.</div>
+  <p>Más abajo, la misma página muestra la historia del equipo:</p>
+  <figure><img src="img/detalle_abajo.jpg" alt="Parte inferior del detalle: historial, mantenciones y comparación"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Historial de fallas</b> con sistema, duración, costo y si hubo señal previa.</li>
+    <li data-n="2"><b>Mantenciones programadas</b> (PM250, PM1000, Overhaul) en el período.</li>
+    <li data-n="3"><b>Comparación con sus pares</b> del mismo modelo: dice si el equipo se desvía de su grupo.</li>
+  </ol>
+  <div class="decir">“La vibración de PL-01 cruzó el umbral el 3 de febrero y siguió subiendo. El tablero sugería revisar rodamientos. Al día siguiente empezó una falla de 70 mil dólares. La señal estaba; faltaba que llegara a quien decide.”</div>
+
+  <h3 id="p-costos">Costos · ¿Cuánto cuestan las fallas? (HU08)</h3>
+  <figure><img src="img/costos.jpg" alt="Página Impacto económico con 4 partes numeradas"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Período:</b> toda la base o solo hasta la fecha de corte.</li>
+    <li data-n="2"><b>Costo total, del año, sobrecosto por urgencia y costo de las fallas con señal previa</b> (la parte que el tablero puede atacar: USD 72,1 M de USD 129,1 M).</li>
+    <li data-n="3"><b>Costo por año:</b> 35,0 → 46,8 → 47,3 millones de dólares.</li>
+    <li data-n="4"><b>En qué se va:</b> el 68 % es producción perdida, no repuestos.</li>
+  </ol>
+  <figure><img src="img/costos_simulador.jpg" alt="Simulador de ahorro"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Simulador:</b> qué porcentaje de las fallas con señal se lograría evitar (0 a 50 %).</li>
+    <li data-n="2"><b>Ahorro anual del escenario:</b> USD 4,8 M con 20 % = 72,1 M ÷ 3 años × 20 %.</li>
+    <li data-n="3"><b>Costo directo</b> de mantención correctiva y programada (no incluye producción perdida: no se mezcla con el total).</li>
+    <li data-n="4"><b>Horas hasta detectar:</b> 3,03 h reactivo contra 0,23 h con monitoreo. La segunda es un <b>supuesto</b>.</li>
+  </ol>
+  <div class="ojo">El ahorro es un <b>escenario, no un pronóstico</b>. Depende de que mantenimiento actúe sobre la alerta, y no descuenta el costo de inspeccionar.</div>
+
+  <h3 id="p-backtest">Backtest · ¿Funcionan las alertas? (HU09)</h3>
+  <figure><img src="img/backtest.jpg" alt="Página Backtest con 4 partes numeradas"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Controles:</b> cuántos días de anticipación (1 a 7), cuántos días seguidos exigir y si cuenta el amarillo o solo el rojo. “Definición elegida por el equipo” vuelve a 3 días, 1 día seguido y amarillo.</li>
+    <li data-n="2"><b>Resultados:</b> precisión 62,2 %, precisión con 2 días seguidos 66,9 %, cobertura 53,5 %, tiempo de detección y alertas por día (2,2).</li>
+    <li data-n="3"><b>Compromiso:</b> cada punto es una combinación. El área verde cumple las dos metas; la estrella es la elegida.</li>
+    <li data-n="4"><b>Qué pasó:</b> 1.511 alertas acertaron, 918 fueron falsas y 663 fallas no tuvieron alerta.</li>
+  </ol>
+  <figure><img src="img/backtest_abajo.jpg" alt="Línea base y alertas que todavía anticipan"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Línea base:</b> con alerta 62,2 %; un día cualquiera 10,1 %; sin alerta 6,8 %. Es la prueba de que la alerta no es azar.</li>
+    <li data-n="2"><b>Días seguidos:</b> la precisión sube con cada día que se repite la alerta (61 % con 1 día, 88 % con 2).</li>
+  </ol>
+  <div class="decir">“Si exigimos 2 días seguidos, la precisión sube a 67 %, pero la cobertura cae a 36,5 % y deja de cumplir la meta. Por eso usamos los días seguidos para ordenar, no para esconder alertas.”</div>
+
+  <h3 id="p-okr">OKR y BSC · ¿Cumplimos los objetivos? (HU12)</h3>
+  <figure><img src="img/okr.jpg" alt="Página OKR y Balanced Scorecard"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Escenario:</b> 10, 20 o 30 % de las fallas con señal evitadas.</li>
+    <li data-n="2"><b>Las cuatro perspectivas</b> del Balanced Scorecard, cada una con su objetivo y sus KR: línea base, meta, valor con los datos y valor del escenario.</li>
+    <li data-n="3"><b>Avance:</b> “Cumple” (medido), “Cumpliría” o “No llega” (escenario), “Cumple solo como supuesto” y “Por medir con usuarios”.</li>
+  </ol>
+  <div class="ojo">Con 20 % se cumplirían los KR de costo, pero <b>no</b> los de disponibilidad (94,7 % contra 94,9 %) ni de horas detenidas (10.479 h contra 9.900). El KR4.1 (estado de la flota en menos de 30 segundos) necesita una prueba con usuarios que el grupo debe hacer.</div>
+
+  <h3 id="p-analisis">Análisis · ¿Qué más dice la base?</h3>
+  <figure><img src="img/analisis.jpg" alt="Página Análisis de flota y hallazgos"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Uso del tiempo:</b> 73,5 % efectivo; el resto son demoras, pérdidas y detenciones.</li>
+    <li data-n="2"><b>Envejecimiento:</b> 11,1 fallas por equipo-año hasta 3 años y 15,1 desde 7 años (1,4 veces).</li>
+    <li data-n="3"><b>Estacionalidad:</b> en verano hay 14 % más fallas.</li>
+    <li data-n="4"><b>CAEX por modelo:</b> disponibilidad, fallas y consumo.</li>
+  </ol>
+  <p class="chico suave">Más abajo: la ola de calor de 2024, los overhauls y los 15 hallazgos de la base con notas.</p>
+  <div class="ojo">La hoja Hallazgos dice que los equipos antiguos fallan <b>2,3 veces</b> más. Esa cifra mezcla dos formas de medir la edad; con una sola, es <b>1,4 veces</b>. El dashboard lo explica.</div>
+
+  <h3 id="p-modelo">Modelo · ¿Qué equipo tiene más probabilidad de fallar? (HU11)</h3>
+  <figure><img src="img/modelo.jpg" alt="Página Probabilidad de falla"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>La advertencia primero:</b> el modelo le gana a la regla, pero la ventaja está inflada por los datos sintéticos.</li>
+    <li data-n="2"><b>Ranking:</b> los equipos con mayor probabilidad de fallar en 3 días, con su color de hoy.</li>
+    <li data-n="3"><b>Curva de precisión y cobertura</b> del modelo; los rombos son las reglas del semáforo.</li>
+  </ol>
+
+  <h3 id="p-exportar">Exportar · El resumen semanal (HU10)</h3>
+  <figure><img src="img/exportar.jpg" alt="Página Exportar"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Descargar Excel</b> (3 hojas: indicadores, alertas y fallas) o <b>Guardar como PDF</b>.</li>
+    <li data-n="2"><b>Indicadores</b> de la semana que termina en la fecha de corte, contra la semana anterior.</li>
+    <li data-n="3"><b>Alertas activas</b> al día de corte.</li>
+  </ol>
+
+  <h3 id="p-acerca">Acerca · Limitaciones y fórmulas</h3>
+  <figure><img src="img/acerca.jpg" alt="Página Acerca del prototipo"></figure>
+  <ol class="marcas">
+    <li data-n="1"><b>Qué problema resuelve</b> y para quién.</li>
+    <li data-n="2"><b>Limitaciones que hay que decir:</b> datos sintéticos, diarios, umbrales inferidos, supuestos y escenarios.</li>
+    <li data-n="3"><b>Fórmulas</b> de cada indicador.</li>
+    <li data-n="4"><b>Reglas</b> del semáforo y del backtest.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="capitulo" id="demo">
+  <h2><span class="num-cap">5</span>La demostración de 3 minutos</h2>
+  <p>Partir siempre en <b>Resumen con fecha 07-02-2025</b>. Lo que va entre comillas es lo que se dice.</p>
+
+  <div class="guion"><img src="img/resumen.jpg" alt="">
+    <div><span class="tiempo">0:00 – 0:30 · Resumen</span><br>Señala las tarjetas y el gráfico de estados.
+    <blockquote>“Estamos al 7 de febrero de 2025. De 38 equipos, 29 están normales, 6 en amarillo, 2 en rojo y 1 detenido. La disponibilidad del día es 91,7 %, bajo la meta de 94 %. Quien supervisa el turno ya sabe dónde mirar.”</blockquote></div></div>
+  <div class="guion"><img src="img/alertas.jpg" alt="">
+    <div><span class="tiempo">0:30 – 0:55 · Alertas</span><br>Señala la columna “Días seguidos”.
+    <blockquote>“Las dos perforadoras en rojo empezaron a fallar hoy mismo: ahí ya llegamos tarde. Donde todavía se puede actuar es en los amarillos. El primero es PL-01, una pala con 5 días seguidos en alerta.”</blockquote></div></div>
+  <div class="guion"><img src="img/detalle_0702.jpg" alt="">
+    <div><span class="tiempo">0:55 – 1:20 · Clic en PL-01</span><br>Señala el gráfico de vibración.
+    <blockquote>“La vibración cruzó el umbral de 4,4 el 3 de febrero, subió hasta 5,88 y hoy marca 5,54. El tablero sugiere inspeccionar los rodamientos en la próxima ventana. Todavía no hay falla.”</blockquote></div></div>
+  <div class="guion"><img src="img/detalle_0802.jpg" alt="">
+    <div><span class="tiempo">1:20 – 1:45 · Día siguiente ▶</span><br>Señala el aviso amarillo.
+    <blockquote>“8 de febrero: empieza una falla de frenos y suspensión. 8 horas detenida y 70.683 dólares. La alerta había avisado 5 días antes.”</blockquote></div></div>
+  <div class="guion"><img src="img/detalle_0802.jpg" alt="">
+    <div><span class="tiempo">1:45 – 2:00 · Sigue en Detalle</span>
+    <blockquote>“No fue el único. De los 8 equipos que estaban en alerta el día 7, cinco iniciaron una falla entre el 8 y el 11: PL-01, PL-05, AP-04, BD-03 y CX-12.”</blockquote></div></div>
+  <div class="guion"><img src="img/backtest.jpg" alt="">
+    <div><span class="tiempo">2:00 – 2:25 · Backtest</span><br>Señala las dos primeras tarjetas.
+    <blockquote>“¿Fue suerte? Lo probamos con tres años. El 62 % de las alertas terminó en falla dentro de 3 días. En un día cualquiera esa probabilidad es 10 %. Si la alerta se repite dos días, sube a 67 %: por eso ordenamos por días seguidos.”</blockquote></div></div>
+  <div class="guion"><img src="img/okr.jpg" alt="">
+    <div><span class="tiempo">2:25 – 2:40 · OKR y BSC</span>
+    <blockquote>“Cobertura y precisión cumplen la meta con los datos. Lo financiero lo mostramos como escenario, porque depende de que mantenimiento actúe.”</blockquote></div></div>
+  <div class="guion"><img src="img/costos_simulador.jpg" alt="">
+    <div><span class="tiempo">2:40 – 3:00 · Costos, simulador</span>
+    <blockquote>“Si se evita el 20 % del costo de las fallas que avisaron, son 4,8 millones de dólares al año. Es un escenario con datos sintéticos, no una promesa. El tablero no repara equipos: hace que la señal llegue a tiempo a quien decide.”</blockquote></div></div>
+
+  <div class="ojo"><b>CX-12 falló al cuarto día.</b> Con la regla de 3 días cuenta como falsa alarma: ese día son 4 aciertos de 8, no 5. CX-01 no falló, y PF-01 y PF-03 ya habían empezado su falla el día 7.<br><b>Si algo falla:</b> sin internet, doble clic en <code>index.html</code>. Si te pierdes, vuelve a Resumen y escribe 07-02-2025. Con poco tiempo, salta OKR.</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="capitulo" id="preguntas">
+  <h2><span class="num-cap">6</span>Preguntas difíciles y dónde mostrar la respuesta</h2>
+  <div class="pregunta"><h3>1. “Los datos son sintéticos. ¿Qué demuestra esto entonces?”</h3>
+    <p>Que el método funciona y se puede verificar, no cuánto ahorraría una faena. Con datos reales se ejecuta el mismo cálculo y las mismas 30 pruebas.</p><p class="muestra">Mostrar: Acerca → Limitaciones que hay que decir</p></div>
+  <div class="pregunta"><h3>2. “38 % de falsas alarmas. ¿No terminarán ignorando el tablero?”</h3>
+    <p>Son 2,2 alertas por día en 38 equipos, ordenadas por riesgo, y piden una inspección, no detener el equipo. La alerta acierta 62,2 %, contra 10,1 % de un día cualquiera. Exigir 2 días sube el acierto a 66,9 %, pero la cobertura baja a 36,5 %, bajo la meta.</p><p class="muestra">Mostrar: Backtest → cambiar “Días seguidos en alerta” de 1 a 2</p></div>
+  <div class="pregunta"><h3>3. “¿Y la mitad de las fallas que no avisó?”</h3>
+    <p>El tablero no las ve y lo dice; las rondas e inspecciones se mantienen. El ahorro se calcula solo sobre las fallas que sí avisaron. Para ver más harían falta más sensores (HU13).</p><p class="muestra">Mostrar: Alertas → Lo que no ve el tablero</p></div>
+  <div class="pregunta"><h3>4. “¿De dónde salen los 4,8 millones? ¿Cumplen los OKR?”</h3>
+    <p>USD 72,1 M en fallas con señal ÷ 3 años × 20 % evitado. El 20 % es un supuesto nuestro. Con 20 % se cumplen los KR de costo, pero no los de disponibilidad ni de horas detenidas.</p><p class="muestra">Mostrar: Costos → simulador; luego OKR → cambiar a 30 %</p></div>
+  <div class="pregunta"><h3>5. “¿Por qué reglas simples y no inteligencia artificial desde el principio?”</h3>
+    <p>La regla ya cumple las metas y cualquiera puede revisarla en terreno. El modelo está probado: en 2025, con el mismo número de alertas, sube la precisión de 61,2 % a 77,2 %, pero parte de esa ventaja viene de los datos sintéticos.</p><p class="muestra">Mostrar: Modelo → recuadro de arriba y la curva</p></div>
+  <h3>Tres más, por si acaso</h3>
+  <ul>
+    <li><b>“¿Es tiempo real?”</b> No: los datos son diarios y el tiempo se simula con la fecha de corte. El tiempo real requiere sensores conectados (HU13).</li>
+    <li><b>“¿Quién definió los umbrales?”</b> Se infirieron de la base. En una faena se reemplazan por los del fabricante, en un solo archivo.</li>
+    <li><b>“¿Por qué 2,3 veces en la hoja Hallazgos y 1,4 en el tablero?”</b> La hoja mezcla dos definiciones de edad. Está explicado en Análisis.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="capitulo" id="modos">
+  <h2><span class="num-cap">7</span>Modo oscuro, Excel y PDF</h2>
+  <p>El botón <b>Oscuro</b> de la barra lateral cambia todo el tablero, gráficos incluidos. Los colores del semáforo son los mismos en ambos modos. El navegador recuerda la elección.</p>
+  <figure><img src="img/oscuro_resumen.jpg" alt="Resumen en modo oscuro"><figcaption>Resumen en modo oscuro. El número 1 marca el selector de modo.</figcaption></figure>
+  <figure><img src="img/oscuro_detalle.jpg" alt="Detalle de PL-01 en modo oscuro"><figcaption>Detalle de PL-01 el 08-02-2025 en modo oscuro.</figcaption></figure>
+  <div class="ojo">En una sala iluminada o con un proyector débil, el <b>modo claro</b> suele leerse mejor. Pruébalo en la sala antes de la defensa. Al imprimir o guardar en PDF se usa siempre el modo claro.</div>
+  <p><b>Excel:</b> en Exportar, “Descargar Excel” baja un archivo con 3 hojas de la semana que termina en la fecha de corte. <b>PDF:</b> “Guardar como PDF” abre la ventana de impresión; ahí se elige “Guardar como PDF”.</p>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="capitulo" id="glosario">
+  <h2><span class="num-cap">8</span>Glosario de indicadores</h2>
+  <table>
+    <tr><th>Indicador</th><th>Qué significa</th><th>Cómo se calcula</th></tr>
+    <tr><td><b>Disponibilidad mecánica</b></td><td>Parte del tiempo en que el equipo estaba en condiciones de operar.</td><td>Σ horas disponibles ÷ Σ horas nominales × 100</td></tr>
+    <tr><td><b>Utilización</b></td><td>De ese tiempo disponible, cuánto se usó.</td><td>Σ horas efectivas ÷ Σ horas disponibles × 100</td></tr>
+    <tr><td><b>UEBD</b></td><td>Uso efectivo sobre el tiempo total.</td><td>Σ horas efectivas ÷ Σ horas nominales × 100</td></tr>
+    <tr><td><b>MTBF</b></td><td>Tiempo medio entre fallas: más es mejor.</td><td>Σ horas disponibles ÷ n.º de fallas</td></tr>
+    <tr><td><b>MTTR</b></td><td>Tiempo medio de reparación: menos es mejor.</td><td>Σ horas fuera de servicio no programado ÷ n.º de fallas</td></tr>
+    <tr><td><b>Costo de una falla</b></td><td>Todo lo que cuesta, incluida la producción perdida.</td><td>repuestos + mano de obra + sobrecosto por urgencia + producción perdida</td></tr>
+    <tr><td><b>Precisión (KR3.2)</b></td><td>¿Cuántas alertas terminaron en falla?</td><td>días-equipo en alerta con falla en los 3 días siguientes ÷ días-equipo en alerta</td></tr>
+    <tr><td><b>Cobertura (KR3.1)</b></td><td>¿Cuántas fallas fueron avisadas?</td><td>fallas con alerta en alguno de los 3 días previos ÷ total de fallas</td></tr>
+    <tr><td><b>Días seguidos en alerta</b></td><td>Persistencia de la señal.</td><td>días consecutivos en amarillo o rojo; vuelve a 0 con un día normal</td></tr>
+    <tr><td><b>Escenario</b></td><td>Cifra que depende de un supuesto, no medida.</td><td>en el tablero lleva la palabra “escenario” o “supuesto”</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="capitulo" id="mantener">
+  <h2><span class="num-cap">9</span>Cómo actualizarlo y publicarlo</h2>
+  <table>
+    <tr><th>Si quieres…</th><th>Haz esto</th></tr>
+    <tr><td>Cambiar un umbral, una meta o un texto de acción</td><td>Edita <code>src/config.py</code>, ejecuta <code>python generar_datos.py</code> y luego <code>python -m pytest -v</code>.</td></tr>
+    <tr><td>Cambiar el aspecto de una página</td><td>Edita su archivo en <code>js/paginas/</code> y recarga el navegador.</td></tr>
+    <tr><td>Actualizar las capturas y el PDF de esta guía</td><td>Ejecuta <code>python herramientas/generar_guia.py</code> (usa Microsoft Edge).</td></tr>
+    <tr><td>Publicar los cambios en internet</td><td>En GitHub Desktop: escribe un resumen, <b>Commit to main</b> y luego <b>Push origin</b>. En uno o dos minutos se actualiza la página.</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="capitulo" id="reparto">
+  <h2><span class="num-cap">10</span>Cómo repartirse la presentación</h2>
+  <p>Una sugerencia para 5 integrantes, si el formato de la defensa lo permite. Cada parte tiene su capítulo en esta guía.</p>
+  <table>
+    <tr><th>Parte</th><th>Qué cubre</th><th>Capítulos de apoyo</th></tr>
+    <tr><td><b>1. El problema y los datos</b></td><td>Por qué importa, qué tiene la base y sus limitaciones.</td><td>1 y 2</td></tr>
+    <tr><td><b>2. Cómo se hizo</b></td><td>Flujo Python → HTML, reglas, pruebas.</td><td>2</td></tr>
+    <tr><td><b>3. La demostración</b></td><td>Resumen → Alertas → PL-01 → Día siguiente.</td><td>4 y 5</td></tr>
+    <tr><td><b>4. ¿Funciona?</b></td><td>Backtest y modelo.</td><td>4 y 6</td></tr>
+    <tr><td><b>5. ¿Cuánto vale?</b></td><td>Costos, OKR y cierre.</td><td>4 y 6</td></tr>
+  </table>
+  <p class="chico suave">Prototipo académico con datos sintéticos. Gráficos con Plotly.js. Créditos: Sebastián Bugueño Rodríguez, Natalia Fredes Rivera, Mariaignacia Malebrán Cortés, Carlos Peña Jara y Diego Rojas Carvajal.</p>
+</section>
+</main>
+</body>
+</html>

@@ -82,6 +82,24 @@ function reproducir() {
   }, 1000);
 }
 
+// ---------------------------------------------------------------- modo claro u oscuro
+function marcarTema(tema) {
+  document.querySelectorAll(".tema button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tema === tema)));
+}
+function cambiarTema(tema) {
+  document.documentElement.dataset.tema = tema;
+  try { localStorage.setItem("tema", tema); } catch (e) { /* sin almacenamiento: dura hasta recargar */ }
+  marcarTema(tema);
+  coloresGraficos(tema);
+  dibujarPagina();
+}
+// Al imprimir o guardar PDF se usa siempre el modo claro (papel blanco)
+function prepararImpresion() {
+  const tema = () => document.documentElement.dataset.tema;
+  window.addEventListener("beforeprint", () => { if (tema() === "oscuro") { coloresGraficos("claro"); dibujarPagina(); } });
+  window.addEventListener("afterprint", () => { if (tema() === "oscuro") { coloresGraficos("oscuro"); dibujarPagina(); } });
+}
+
 // ---------------------------------------------------------------- inicio
 function revisarDatos() {
   const malos = FLOTA.controles.filter(c => !c.ok).map(c => c.control);
@@ -112,6 +130,9 @@ function iniciar() {
   $("b-despues").onclick = () => { detener(); irAlDia(S.dia + 1); };
   $("b-play").onclick = reproducir;
   document.querySelectorAll("[name=alerta]").forEach(r => { r.onchange = () => { S.soloAlerta = r.value === "1"; actualizar(); }; });
+  document.querySelectorAll(".tema button").forEach(b => { b.onclick = () => cambiarTema(b.dataset.tema); });
+  marcarTema(document.documentElement.dataset.tema);
+  prepararImpresion();
   contenedor.addEventListener("click", alHacerClic);
   window.addEventListener("hashchange", leerEnlace);
   revisarDatos();

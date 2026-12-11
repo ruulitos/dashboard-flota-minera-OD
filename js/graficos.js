@@ -1,11 +1,21 @@
 // Gráficos reutilizables con el tema del proyecto (Plotly).
-const C = CFG.colores;
-const TEXTO = "#4A2C1A", SUAVE = "#7A5C47", REJILLA = "#F0E2CB", GRIS = "#C9B79C", OCRE = "#B57A08";
-const AZULES = { 1: "#7DB8D1", 2: "#2E86AB", 3: "#17506A" };       // rampa ordenada: 1, 2 y 3 días seguidos
-const EJE = {
-  gridcolor: REJILLA, linecolor: GRIS, zeroline: false, automargin: true, fixedrange: true,
-  tickfont: { color: SUAVE, size: 12 },
+// Colores de los gráficos para cada modo. Los de estado son los mismos; en oscuro se aclaran
+// lo justo para que se lean sobre fondo oscuro.
+const TEMAS_GRAFICO = {
+  claro: { texto: "#4A2C1A", suave: "#7A5C47", rejilla: "#F0E2CB", gris: "#C9B79C", ocre: "#B57A08", fondo: "#FFFDF9",
+    azules: { 1: "#7DB8D1", 2: "#2E86AB", 3: "#17506A" }, colores: {} },
+  oscuro: { texto: "#E4E9EF", suave: "#98A4B3", rejilla: "#26303B", gris: "#4A5666", ocre: "#E0A93B", fondo: "#1A212B",
+    azules: { 1: "#A6D6EA", 2: "#4FA3C7", 3: "#2A7AA0" }, colores: { normal: "#4CAF50", rojo: "#E5534B", falla: "#9AA4B1", linea: "#4FA3C7" } },
 };
+const C = {};
+let TEXTO, SUAVE, REJILLA, GRIS, OCRE, FONDO, AZULES, EJE;
+function coloresGraficos(tema) {
+  const t = TEMAS_GRAFICO[tema] || TEMAS_GRAFICO.claro;
+  Object.assign(C, CFG.colores, t.colores);
+  ({ texto: TEXTO, suave: SUAVE, rejilla: REJILLA, gris: GRIS, ocre: OCRE, fondo: FONDO, azules: AZULES } = t);
+  EJE = { gridcolor: REJILLA, linecolor: GRIS, zeroline: false, automargin: true, fixedrange: true, tickfont: { color: SUAVE, size: 12 } };
+}
+coloresGraficos(document.documentElement.dataset.tema);
 
 function dibujar(id, trazas, layout = {}, alto = 260) {
   const nodo = document.getElementById(id);
@@ -16,7 +26,7 @@ function dibujar(id, trazas, layout = {}, alto = 260) {
   Plotly.newPlot(nodo, trazas, {
     paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", separators: ",.", height: alto,
     showlegend: false, bargap: .35, dragmode: false, font: { family: "Segoe UI, system-ui, sans-serif", color: TEXTO, size: 13 },
-    hoverlabel: { bgcolor: "#fff", bordercolor: GRIS, font: { color: TEXTO } }, legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0 },
+    hoverlabel: { bgcolor: FONDO, bordercolor: GRIS, font: { color: TEXTO } }, legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0 },
     margin: { l: 8, r: 16, t: 10, b: 8, ...margin }, xaxis: { ...EJE, ...xaxis }, yaxis: { ...EJE, ...yaxis }, ...resto,
   }, { displayModeBar: false, responsive: true });
 }
@@ -24,7 +34,7 @@ function dibujar(id, trazas, layout = {}, alto = 260) {
 // Línea horizontal de referencia con su texto
 const lineaH = (y, color, texto, lado = "right") => ({
   shape: { type: "line", xref: "paper", x0: 0, x1: 1, y0: y, y1: y, line: { color, width: 1.5, dash: "dash" } },
-  annotation: { xref: "paper", x: lado === "right" ? 1 : 0, y, text: texto, showarrow: false, xanchor: lado, yanchor: "bottom", font: { size: 11.5, color: SUAVE }, bgcolor: "rgba(255,253,249,.8)", borderpad: 0 },
+  annotation: { xref: "paper", x: lado === "right" ? 1 : 0, y, text: texto, showarrow: false, xanchor: lado, yanchor: "bottom", font: { size: 11.5, color: SUAVE }, bgcolor: FONDO + "CC", borderpad: 0 },
 });
 const conLineas = (...l) => ({ shapes: l.map(x => x.shape), annotations: l.map(x => x.annotation) });
 

@@ -80,7 +80,7 @@ PAGINAS.backtest = {
       return { n: s, v, t: "\u00a0\u00a0\u00a0" + pct(v, 0), ref: 100 * del.filter(f => f.av).length / del.length };
     }).sort((a, b) => b.v - a.v);
     barrasH("g-sistemas", sistemas, { alto: 290, layout: { xaxis: { range: [0, 112], showgrid: false, showticklabels: false } },
-      extra: [{ x: sistemas.map(s => s.ref), y: sistemas.map(s => s.n), mode: "markers", marker: { symbol: "diamond", size: 10, color: TEXTO, line: { color: "#fff", width: 1.5 } }, hovertemplate: "%{y}: señal previa %{x:.1f} %<extra></extra>" }] });
+      extra: [{ x: sistemas.map(s => s.ref), y: sistemas.map(s => s.n), mode: "markers", marker: { symbol: "diamond", size: 10, color: TEXTO, line: { color: FONDO, width: 1.5 } }, hovertemplate: "%{y}: señal previa %{x:.1f} %<extra></extra>" }] });
     barrasH("g-base", [{ n: "Con alerta", v: elegido.precision, t: pct(elegido.precision) }, { n: "Un día cualquiera (azar)", v: elegido.azar, t: pct(elegido.azar), color: GRIS }, { n: "Sin alerta", v: elegido.sinAlerta, t: pct(elegido.sinAlerta), color: GRIS }], { alto: 140 });
     const q = ANALISIS.dias_seguidos;
     barrasV("g-dias", q.dias.map((n, i) => ({ n: n === 1 ? "1 día" : n === 5 ? "5 o más" : n + " días", v: q.precision[i], t: `${num(q.precision[i])} %<br>(${q.alertas[i]})` })), { alto: 200 });

@@ -10,6 +10,24 @@ Doble clic en `index.html`. No necesita servidor, instalación ni internet: los 
 
 Cada vista tiene su propio enlace. Por ejemplo, `index.html#detalle?f=2025-02-07&eq=PL-01` abre la pala PL-01 con fecha de corte 07-02-2025.
 
+## Guía de uso
+
+El botón **📘 Guía de uso** de la barra lateral abre `guia/index.html`: cómo se hizo, cómo se usa cada página con capturas numeradas, el guion de la demostración y las preguntas difíciles. La misma guía está en PDF en `guia/Guia_dashboard_flota.pdf`.
+
+Si cambia el aspecto del dashboard, las capturas y el PDF se regeneran con:
+
+```powershell
+pip install playwright pillow
+```
+
+```powershell
+python herramientas/generar_guia.py
+```
+
+## Modo claro y oscuro
+
+El selector **Modo de color** de la barra lateral cambia todo el tablero, gráficos incluidos. El navegador recuerda la elección. Al imprimir se usa siempre el modo claro.
+
 ## Cómo publicarlo en GitHub Pages
 
 1. Sube esta carpeta a un repositorio **público** (con la cuenta gratuita, Pages solo funciona en repositorios públicos).
@@ -40,6 +58,8 @@ data/*.xlsx, *.csv  →  generar_datos.py (usa src/)  →  datos/*.js  →  inde
 | `datos/` | Resultado de los cálculos. **No se edita a mano** |
 | `tests/` | Pruebas de aceptación |
 | `docs/` | Guion de la demostración y preguntas difíciles |
+| `guia/` | Guía de uso ilustrada (HTML, capturas y PDF) |
+| `herramientas/generar_guia.py` | Regenera las capturas y el PDF de la guía |
 
 La estructura que pedía el enunciado se mantiene, traducida a HTML: `app.py` es `index.html` + `js/app.js`, `pages/` es `js/paginas/`, `charts.py` es `js/graficos.js` y `ui.py` es `js/ui.js`.
 
