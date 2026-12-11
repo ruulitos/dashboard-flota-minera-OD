@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitoreo de Flota Minera · Grupo 8</title>
+<meta name="description" content="Prototipo académico con datos sintéticos: monitoreo de 38 equipos mineros, alertas, backtest y OKR.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%233C8D40'/></svg>">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<div id="app">
+  <aside id="lateral" aria-label="Filtros">
+    <div class="marca">Monitoreo de Flota Minera</div>
+    <div class="chico suave">Grupo 8 · Organización Digital</div>
+
+    <div class="grupo"><label class="titulo" for="f-tipo">Tipo de equipo</label><select id="f-tipo"></select></div>
+
+    <div class="grupo">
+      <label class="titulo" for="f-fecha">Fecha de corte</label>
+      <input type="date" id="f-fecha">
+      <input type="range" id="f-dia" min="0" step="1" aria-label="Mover la fecha de corte">
+      <div class="fila"><button id="b-antes">◀ Día anterior</button><button id="b-despues">Día siguiente ▶</button></div>
+      <div class="fila" style="margin-top:6px">
+        <button id="b-play" class="destacado">▶ Reproducir</button>
+        <input type="number" id="f-dias" min="1" max="365" value="7" style="width:64px" aria-label="Cuántos días reproducir">
+        <span class="chico">días</span>
+      </div>
+    </div>
+
+    <div class="grupo"><span class="titulo">Equipos en listas y fichas</span>
+      <label><input type="radio" name="alerta" value="0" checked> Todos los equipos</label><br>
+      <label><input type="radio" name="alerta" value="1"> Solo con alerta</label>
+    </div>
+
+    <div class="grupo leyenda"><span class="titulo">Leyenda</span>
+      <div><i style="background:var(--normal)"></i>Normal</div>
+      <div><i style="background:var(--amarillo)"></i>Amarillo: vigilar</div>
+      <div><i style="background:var(--rojo)"></i>Rojo: atender</div>
+      <div><i style="background:var(--falla)"></i>En falla: detenido</div>
+      <div><i style="background:#fff;border:3px solid var(--falla);border-radius:50%"></i>Inició una falla ese día</div>
+    </div>
+
+    <p class="grupo chico suave">Datos sintéticos diarios 2023–2025. “Tiempo casi real” = reproducción día a día con fecha de corte.</p>
+  </aside>
+
+  <div id="principal">
+    <div id="aviso" hidden></div>
+    <nav id="menu" aria-label="Páginas"></nav>
+    <main id="pagina"><p class="vacio">Cargando datos…</p></main>
+  </div>
+</div>
+
+<!-- Si un archivo no carga (conexión cortada), se avisa en vez de quedar en "Cargando…" -->
+<script>
+window.addEventListener("error", ev => {
+  if (ev.target.tagName !== "SCRIPT") return;
+  document.getElementById("pagina").innerHTML = '<p class="vacio">No se pudo cargar el tablero: revisa la conexión. <button onclick="location.reload()">Reintentar</button></p>';
+}, true);
+</script>
+<!-- Librería de gráficos (copia local: el tablero funciona sin internet) -->
+<script src="vendor/plotly.min.js"></script>
+<!-- Datos calculados por generar_datos.py -->
+<script src="datos/flota.js"></script>
+<script src="datos/analisis.js"></script>
+<!-- Código del tablero -->
+<script src="js/formato.js"></script>
+<script src="js/calculos.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/excel.js"></script>
+<script src="js/paginas/1_resumen_flota.js"></script>
+<script src="js/paginas/2_alertas_activas.js"></script>
+<script src="js/paginas/3_detalle_equipo.js"></script>
+<script src="js/paginas/4_impacto_economico.js"></script>
+<script src="js/paginas/5_backtest_alertas.js"></script>
+<script src="js/paginas/6_okr_bsc.js"></script>
+<script src="js/paginas/7_analisis_flota.js"></script>
+<script src="js/paginas/8_modelo_probabilidad.js"></script>
+<script src="js/paginas/9_exportar.js"></script>
+<script src="js/paginas/10_acerca.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
